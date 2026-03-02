@@ -144,3 +144,141 @@ fn walk_bullet_list() {
         other => panic!("Expected List, got {:?}", other),
     }
 }
+
+#[test]
+fn walk_format_bitmask_combinations() {
+    let json = r#"{
+        "root": {
+            "type": "root", "version": 1, "direction": "ltr",
+            "children": [{
+                "type": "paragraph", "version": 1,
+                "children": [
+                    {"type": "text", "version": 1, "text": "bold+italic", "format": 3, "detail": 0, "mode": "normal", "style": ""},
+                    {"type": "text", "version": 1, "text": "bold+underline", "format": 9, "detail": 0, "mode": "normal", "style": ""},
+                    {"type": "text", "version": 1, "text": "all-flags", "format": 255, "detail": 0, "mode": "normal", "style": ""},
+                    {"type": "text", "version": 1, "text": "plain", "format": 0, "detail": 0, "mode": "normal", "style": ""}
+                ],
+                "direction": "ltr", "format": "", "indent": 0, "textFormat": 0, "textStyle": ""
+            }]
+        }
+    }"#;
+    let state: EditorState = serde_json::from_str(json).unwrap();
+    let elements = walk(&state);
+    match &elements[0] {
+        LayoutElement::Paragraph { spans, .. } => {
+            // format 3 = bold(1) + italic(2)
+            assert!(spans[0].bold);
+            assert!(spans[0].italic);
+            assert!(!spans[0].underline);
+            // format 9 = bold(1) + underline(8)
+            assert!(spans[1].bold);
+            assert!(!spans[1].italic);
+            assert!(spans[1].underline);
+            // format 255 = all flags set
+            assert!(spans[2].bold);
+            assert!(spans[2].italic);
+            assert!(spans[2].underline);
+            assert!(spans[2].strikethrough);
+            assert!(spans[2].code);
+            assert!(spans[2].subscript);
+            assert!(spans[2].superscript);
+            assert!(spans[2].highlight);
+            // format 0 = plain
+            assert!(!spans[3].bold);
+            assert!(!spans[3].italic);
+            assert!(!spans[3].underline);
+        }
+        other => panic!("Expected Paragraph, got {:?}", other),
+    }
+}
+
+#[test]
+fn walk_table() {
+    let json = include_str!("fixtures/table-simple.json");
+    let state: EditorState = serde_json::from_str(json).unwrap();
+    let elements = walk(&state);
+    match &elements[0] {
+        LayoutElement::Table { rows, .. } => {
+            assert_eq!(rows.len(), 3); // 1 header + 2 data rows
+            assert!(rows[0].is_header);
+            assert!(!rows[1].is_header);
+            assert_eq!(rows[0].cells.len(), 2); // 2 columns
+        }
+        other => panic!("Expected Table, got {:?}", other),
+    }
+}
+
+#[test]
+fn walk_ordered_list_with_start() {
+    let json = r#"{
+        "root": {
+            "type": "root", "version": 1, "direction": "ltr",
+            "children": [{
+                "type": "list", "version": 1, "listType": "number", "tag": "ol", "start": 5,
+                "children": [
+                    {"type": "listitem", "version": 1, "value": 5, "children": [
+                        {"type": "text", "version": 1, "text": "Fifth", "format": 0, "detail": 0, "mode": "normal", "style": ""}
+                    ], "direction": "ltr", "format": "", "indent": 0},
+                    {"type": "listitem", "version": 1, "value": 6, "children": [
+                        {"type": "text", "version": 1, "text": "Sixth", "format": 0, "detail": 0, "mode": "normal", "style": ""}
+                    ], "direction": "ltr", "format": "", "indent": 0}
+                ],
+                "direction": "ltr", "format": "", "indent": 0
+            }]
+        }
+    }"#;
+    let state: EditorState = serde_json::from_str(json).unwrap();
+    let elements = walk(&state);
+    match &elements[0] {
+        LayoutElement::List { ordered, start, items } => {
+            assert!(ordered);
+            assert_eq!(*start, 5);
+            assert_eq!(items.len(), 2);
+            assert_eq!(items[0].spans[0].text, "Fifth");
+            assert_eq!(items[1].spans[0].text, "Sixth");
+        }
+        other => panic!("Expected List, got {:?}", other),
+    }
+}
+
+#[test]
+fn walk_nested_list() {
+    let json = r#"{
+        "root": {
+            "type": "root", "version": 1, "direction": "ltr",
+            "children": [{
+                "type": "list", "version": 1, "listType": "bullet", "tag": "ul", "start": 1,
+                "children": [
+                    {"type": "listitem", "version": 1, "value": 1, "children": [
+                        {"type": "text", "version": 1, "text": "Parent", "format": 0, "detail": 0, "mode": "normal", "style": ""},
+                        {"type": "list", "version": 1, "listType": "bullet", "tag": "ul", "start": 1,
+                         "children": [
+                            {"type": "listitem", "version": 1, "value": 1, "children": [
+                                {"type": "text", "version": 1, "text": "Child", "format": 0, "detail": 0, "mode": "normal", "style": ""}
+                            ], "direction": "ltr", "format": "", "indent": 1}
+                         ],
+                         "direction": "ltr", "format": "", "indent": 1}
+                    ], "direction": "ltr", "format": "", "indent": 0}
+                ],
+                "direction": "ltr", "format": "", "indent": 0
+            }]
+        }
+    }"#;
+    let state: EditorState = serde_json::from_str(json).unwrap();
+    let elements = walk(&state);
+    match &elements[0] {
+        LayoutElement::List { items, .. } => {
+            assert_eq!(items.len(), 1);
+            assert_eq!(items[0].spans[0].text, "Parent");
+            // Nested list should be in children
+            assert_eq!(items[0].children.len(), 1);
+            match &items[0].children[0] {
+                LayoutElement::List { items: nested, .. } => {
+                    assert_eq!(nested[0].spans[0].text, "Child");
+                }
+                other => panic!("Expected nested List, got {:?}", other),
+            }
+        }
+        other => panic!("Expected List, got {:?}", other),
+    }
+}

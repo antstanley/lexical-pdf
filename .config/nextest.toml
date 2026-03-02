@@ -1,0 +1,10 @@
+[profile.default]
+# Fail fast: stop after first test failure
+fail-fast = true
+# Threshold for flagging slow tests
+slow-timeout = { period = "10s", terminate-after = 3 }
+# Status update cadence
+status-level = "pass"
+
+[profile.ci]
+fail-fast = false

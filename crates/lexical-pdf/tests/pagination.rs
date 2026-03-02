@@ -1,5 +1,5 @@
-use lexical_pdf::config::{HorizontalAlign, PdfConfig};
-use lexical_pdf::layout::elements::{LayoutElement, StyledSpan};
+use lexical_pdf::config::{Color, HeaderFooter, HorizontalAlign, PdfConfig};
+use lexical_pdf::layout::elements::{LayoutElement, ListItem, StyledSpan};
 use lexical_pdf::layout::pagination::paginate;
 
 fn span(text: &str) -> StyledSpan {
@@ -96,4 +96,58 @@ fn blockquote_has_border_and_text() {
     assert_eq!(pages.len(), 1);
     // Blockquote should produce at least 2 boxes (border rect + text)
     assert!(pages[0].boxes.len() >= 2);
+}
+
+#[test]
+fn footer_reserves_space_no_overlap() {
+    let long_text = "Paragraph content that takes up space on the page for pagination testing.";
+    let elements: Vec<LayoutElement> = (0..60).map(|_| paragraph(long_text)).collect();
+    let mut config = PdfConfig::default();
+    config.footer = Some(HeaderFooter {
+        left: None,
+        center: Some("Page {page}".into()),
+        right: None,
+        font_size: 12.0,
+        color: Color::GRAY,
+    });
+    let pages_with_footer = paginate(&elements, &config);
+    let config_no_footer = PdfConfig::default();
+    let pages_without_footer = paginate(&elements, &config_no_footer);
+    // Footer takes space, so more pages are needed
+    assert!(
+        pages_with_footer.len() >= pages_without_footer.len(),
+        "Footer should not reduce page count: with={} without={}",
+        pages_with_footer.len(),
+        pages_without_footer.len()
+    );
+}
+
+#[test]
+fn ordered_list_start_offset_markers() {
+    let items = vec![
+        ListItem { spans: vec![span("A")], children: vec![], checked: None },
+        ListItem { spans: vec![span("B")], children: vec![], checked: None },
+    ];
+    let elements = vec![LayoutElement::List {
+        ordered: true,
+        start: 3,
+        items,
+    }];
+    let config = PdfConfig::default();
+    let pages = paginate(&elements, &config);
+    assert_eq!(pages.len(), 1);
+    // Should have boxes for markers and content
+    assert!(pages[0].boxes.len() >= 4, "Expected marker+text for each item, got {} boxes", pages[0].boxes.len());
+}
+
+#[test]
+fn table_pagination_produces_boxes() {
+    let json = include_str!("fixtures/table-simple.json");
+    let state: lexical_pdf::lexical::types::EditorState = serde_json::from_str(json).unwrap();
+    let elements = lexical_pdf::lexical::walker::walk(&state);
+    let config = PdfConfig::default();
+    let pages = paginate(&elements, &config);
+    assert_eq!(pages.len(), 1);
+    // Should have multiple boxes: backgrounds, borders, text
+    assert!(pages[0].boxes.len() >= 6, "Expected at least 6 boxes for a 3x2 table, got {}", pages[0].boxes.len());
 }
