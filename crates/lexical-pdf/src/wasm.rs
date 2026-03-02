@@ -31,7 +31,8 @@ pub fn generate_pdf(json: &str) -> Result<Vec<u8>, JsValue> {
 }
 
 #[wasm_bindgen]
-pub fn default_config() -> JsValue {
+pub fn default_config() -> Result<JsValue, JsValue> {
     let config = PdfConfig::default();
-    serde_wasm_bindgen::to_value(&config).unwrap()
+    serde_wasm_bindgen::to_value(&config)
+        .map_err(|e| JsValue::from_str(&format!("Config serialization error: {}", e)))
 }

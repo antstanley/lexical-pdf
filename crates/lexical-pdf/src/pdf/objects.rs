@@ -1,4 +1,5 @@
-use super::encoding::compress;
+use super::encoding::{compress, escape_pdf_str, format_f32};
+use std::io::Write;
 
 /// A PDF document builder. Tracks objects, assigns IDs, writes the final byte stream.
 pub struct PdfDocument {
@@ -6,12 +7,20 @@ pub struct PdfDocument {
     next_id: u32,
     catalog_id: u32,
     pages_id: u32,
-    page_ids: Vec<u32>,
-    /// Map of font tag (e.g., "F1") to font object ID
+    /// Structured page metadata — emitted at finish() time.
+    pages: Vec<PageInfo>,
+    /// Map of font tag (e.g., "F1") to font object ID.
     font_entries: Vec<(String, u32)>,
-    /// Document metadata
+    /// Document metadata.
     info_title: Option<String>,
     info_author: Option<String>,
+}
+
+struct PageInfo {
+    page_id: u32,
+    width: f32,
+    height: f32,
+    content_stream_id: Option<u32>,
 }
 
 struct PdfObject {
@@ -26,7 +35,7 @@ impl PdfDocument {
             next_id: 1,
             catalog_id: 0,
             pages_id: 0,
-            page_ids: Vec::new(),
+            pages: Vec::new(),
             font_entries: Vec::new(),
             info_title: None,
             info_author: None,
@@ -50,21 +59,15 @@ impl PdfDocument {
     }
 
     /// Add a page with given dimensions (in points). Returns the page object ID.
+    /// The page object is NOT emitted yet — it's built at finish() time.
     pub fn add_page(&mut self, width: f32, height: f32) -> u32 {
         let page_id = self.alloc_id();
-        self.page_ids.push(page_id);
-
-        // Page object will be finalized in finish() when we know the content stream
-        // For now, store a placeholder
-        let data = format!(
-            "<< /Type /Page /Parent {} 0 R /MediaBox [0 0 {} {}] /Resources << /Font << {} >> >> >>",
-            self.pages_id,
-            format_f32(width),
-            format_f32(height),
-            self.font_resource_dict(),
-        );
-        self.add_object(page_id, data.into_bytes());
-
+        self.pages.push(PageInfo {
+            page_id,
+            width,
+            height,
+            content_stream_id: None,
+        });
         page_id
     }
 
@@ -75,7 +78,7 @@ impl PdfDocument {
 
         let mut data = Vec::new();
         write!(
-            &mut data as &mut dyn std::io::Write,
+            &mut data,
             "<< /Length {} /Filter /FlateDecode >>\nstream\n",
             compressed.len()
         )
@@ -85,14 +88,9 @@ impl PdfDocument {
 
         self.add_object(stream_id, data);
 
-        // Update the page object to reference this content stream
-        // Find the page object and rebuild it with /Contents reference
-        if let Some(obj) = self.objects.iter_mut().find(|o| o.id == page_id) {
-            let old = String::from_utf8_lossy(&obj.data);
-            let new_data = old.replace(">>", &format!("/Contents {} 0 R >>", stream_id));
-            // Fix: we need to insert before the final >> pair
-            // Simpler approach: rebuild the page dict
-            obj.data = new_data.into_bytes();
+        // Store the content stream reference on the page
+        if let Some(page) = self.pages.iter_mut().find(|p| p.page_id == page_id) {
+            page.content_stream_id = Some(stream_id);
         }
     }
 
@@ -126,8 +124,31 @@ impl PdfDocument {
         self.info_author = author.map(|s| s.to_string());
     }
 
-    /// Finalize: write all objects, xref, trailer. Returns PDF bytes.
+    /// Finalize: emit page objects, catalog, xref, trailer. Returns PDF bytes.
     pub fn finish(mut self) -> Vec<u8> {
+        let font_dict = self.font_resource_dict();
+
+        // Collect page data before mutating self
+        let page_objects: Vec<(u32, Vec<u8>)> = self.pages.iter().map(|page| {
+            let contents_ref = match page.content_stream_id {
+                Some(id) => format!(" /Contents {} 0 R", id),
+                None => String::new(),
+            };
+            let data = format!(
+                "<< /Type /Page /Parent {} 0 R /MediaBox [0 0 {} {}] /Resources << /Font << {} >> >>{} >>",
+                self.pages_id,
+                format_f32(page.width),
+                format_f32(page.height),
+                font_dict,
+                contents_ref,
+            );
+            (page.page_id, data.into_bytes())
+        }).collect();
+        let page_ids: Vec<u32> = page_objects.iter().map(|(id, _)| *id).collect();
+        for (id, data) in page_objects {
+            self.add_object(id, data);
+        }
+
         // Build the catalog
         let catalog_data = format!(
             "<< /Type /Catalog /Pages {} 0 R >>",
@@ -136,8 +157,7 @@ impl PdfDocument {
         self.add_object(self.catalog_id, catalog_data.into_bytes());
 
         // Build the pages dictionary
-        let kids: String = self
-            .page_ids
+        let kids: String = page_ids
             .iter()
             .map(|id| format!("{} 0 R", id))
             .collect::<Vec<_>>()
@@ -145,7 +165,7 @@ impl PdfDocument {
         let pages_data = format!(
             "<< /Type /Pages /Kids [{}] /Count {} >>",
             kids,
-            self.page_ids.len()
+            page_ids.len()
         );
         self.add_object(self.pages_id, pages_data.into_bytes());
 
@@ -181,7 +201,7 @@ impl PdfDocument {
         let mut offsets: Vec<(u32, usize)> = Vec::new();
         for obj in &self.objects {
             offsets.push((obj.id, buf.len()));
-            write!(&mut buf as &mut dyn std::io::Write, "{} 0 obj\n", obj.id).unwrap();
+            write!(&mut buf, "{} 0 obj\n", obj.id).unwrap();
             buf.extend_from_slice(&obj.data);
             buf.extend_from_slice(b"\nendobj\n");
         }
@@ -190,12 +210,7 @@ impl PdfDocument {
         let xref_offset = buf.len();
         let max_id = offsets.iter().map(|(id, _)| *id).max().unwrap_or(0);
 
-        write!(
-            &mut buf as &mut dyn std::io::Write,
-            "xref\n0 {}\n",
-            max_id + 1
-        )
-        .unwrap();
+        write!(&mut buf, "xref\n0 {}\n", max_id + 1).unwrap();
 
         // Entry 0: free object
         buf.extend_from_slice(b"0000000000 65535 f \n");
@@ -207,12 +222,7 @@ impl PdfDocument {
         }
 
         for id in 1..=max_id {
-            write!(
-                &mut buf as &mut dyn std::io::Write,
-                "{:010} 00000 n \n",
-                offset_map[id as usize]
-            )
-            .unwrap();
+            write!(&mut buf, "{:010} 00000 n \n", offset_map[id as usize]).unwrap();
         }
 
         // Trailer
@@ -221,7 +231,7 @@ impl PdfDocument {
             None => String::new(),
         };
         write!(
-            &mut buf as &mut dyn std::io::Write,
+            &mut buf,
             "trailer\n<< /Size {} /Root {} 0 R{} >>\n",
             max_id + 1,
             self.catalog_id,
@@ -229,60 +239,9 @@ impl PdfDocument {
         )
         .unwrap();
 
-        write!(
-            &mut buf as &mut dyn std::io::Write,
-            "startxref\n{}\n%%EOF\n",
-            xref_offset
-        )
-        .unwrap();
+        write!(&mut buf, "startxref\n{}\n%%EOF\n", xref_offset).unwrap();
 
         buf
     }
-
-    /// Rebuild page objects to include the latest font dictionary.
-    /// Call this before finish() if fonts were added after pages.
-    pub fn update_page_fonts(&mut self) {
-        let font_dict = self.font_resource_dict();
-        for page_id in &self.page_ids {
-            if let Some(obj) = self.objects.iter_mut().find(|o| o.id == *page_id) {
-                let old = String::from_utf8_lossy(&obj.data).to_string();
-                // Replace the font dictionary inside /Resources
-                if let Some(font_start) = old.find("/Font <<") {
-                    if let Some(font_end) = old[font_start..].find(">>") {
-                        let new_data = format!(
-                            "{}/Font << {} >>{}",
-                            &old[..font_start],
-                            font_dict,
-                            &old[font_start + font_end + 2..]
-                        );
-                        obj.data = new_data.into_bytes();
-                    }
-                }
-            }
-        }
-    }
 }
 
-/// Format f32 for PDF (avoids scientific notation).
-fn format_f32(v: f32) -> String {
-    if v == v.floor() && v.abs() < 1e6 {
-        format!("{}", v as i32)
-    } else {
-        format!("{:.2}", v)
-    }
-}
-
-/// Escape a string for use in a PDF literal string.
-fn escape_pdf_str(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.chars() {
-        match c {
-            '(' | ')' | '\\' => {
-                out.push('\\');
-                out.push(c);
-            }
-            _ => out.push(c),
-        }
-    }
-    out
-}

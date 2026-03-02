@@ -135,7 +135,7 @@ fn walk_bullet_list() {
     let state: EditorState = serde_json::from_str(json).unwrap();
     let elements = walk(&state);
     match &elements[0] {
-        LayoutElement::List { ordered, items } => {
+        LayoutElement::List { ordered, items, .. } => {
             assert!(!ordered);
             assert_eq!(items.len(), 2);
             assert_eq!(items[0].spans[0].text, "First item");

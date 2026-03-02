@@ -38,9 +38,16 @@ pub enum BoxContent {
 /// Paginate layout elements into pages with positioned boxes.
 pub fn paginate(elements: &[LayoutElement], config: &PdfConfig) -> Vec<Page> {
     let content_width = config.page.content_width();
-    let content_height = config.page.content_height();
+    // Reserve space for header/footer based on actual font size
+    let header_reserve = config.header.as_ref()
+        .map(|h| h.font_size * 1.5 + 4.0)
+        .unwrap_or(0.0);
+    let footer_reserve = config.footer.as_ref()
+        .map(|f| f.font_size * 1.5 + 4.0)
+        .unwrap_or(0.0);
+    let content_height = config.page.content_height() - header_reserve - footer_reserve;
     let margin_left = config.page.margins.left;
-    let margin_top = config.page.margins.top;
+    let margin_top = config.page.margins.top + header_reserve;
 
     let mut pages: Vec<Page> = Vec::new();
     let mut current_boxes: Vec<PositionedBox> = Vec::new();
@@ -383,13 +390,13 @@ fn emit_boxes(
             }
         }
 
-        LayoutElement::List { items, ordered } => {
+        LayoutElement::List { items, ordered, start } => {
             let style = &config.style.list;
             let indent = style.indent;
             let mut item_y = y;
 
             for (idx, item) in items.iter().enumerate() {
-                let marker = if *ordered { format!("{}.", idx + 1) } else { style.bullet_char.clone() };
+                let marker = if *ordered { format!("{}.", *start as usize + idx) } else { style.bullet_char.clone() };
                 let marker_spans = vec![StyledSpan { text: marker, ..Default::default() }];
                 let marker_lines = wrap_text(&marker_spans, &style.text, indent);
                 let line_height = style.text.font_size * style.text.line_height;

@@ -17,6 +17,7 @@ pub enum LayoutElement {
     },
     List {
         ordered: bool,
+        start: u32,
         items: Vec<ListItem>,
     },
     CodeBlock {

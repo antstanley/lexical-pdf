@@ -51,19 +51,29 @@ pub fn to_win_ansi(s: &str) -> Vec<u8> {
         .collect()
 }
 
-/// Escape a byte string for use in a PDF literal string: `(...)`.
-pub fn escape_pdf_string(data: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(data.len() + 2);
-    out.push(b'(');
-    for &b in data {
-        match b {
-            b'(' | b')' | b'\\' => {
-                out.push(b'\\');
-                out.push(b);
+/// Format f32 for PDF output (avoids scientific notation, reasonable precision).
+pub fn format_f32(v: f32) -> String {
+    if v == v.floor() && v.abs() < 1e6 {
+        format!("{}", v as i32)
+    } else {
+        format!("{:.2}", v)
+    }
+}
+
+/// Escape a string for use in a PDF literal string `(...)`.
+/// Handles parens, backslashes, newlines, and carriage returns.
+pub fn escape_pdf_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '(' | ')' | '\\' => {
+                out.push('\\');
+                out.push(c);
             }
-            _ => out.push(b),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            _ => out.push(c),
         }
     }
-    out.push(b')');
     out
 }

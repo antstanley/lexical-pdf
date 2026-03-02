@@ -1,35 +1,37 @@
-use std::fmt::Write;
+use super::encoding::format_f32;
+use std::io::Write;
 
 /// Builds PDF content stream operators.
+/// Uses Vec<u8> internally to correctly handle WinAnsi high bytes (>127).
 pub struct ContentStream {
-    buf: String,
+    buf: Vec<u8>,
 }
 
 impl ContentStream {
     pub fn new() -> Self {
         Self {
-            buf: String::new(),
+            buf: Vec::new(),
         }
     }
 
     /// Save graphics state
     pub fn save(&mut self) {
-        self.buf.push_str("q\n");
+        self.buf.extend_from_slice(b"q\n");
     }
 
     /// Restore graphics state
     pub fn restore(&mut self) {
-        self.buf.push_str("Q\n");
+        self.buf.extend_from_slice(b"Q\n");
     }
 
     /// Begin text object
     pub fn begin_text(&mut self) {
-        self.buf.push_str("BT\n");
+        self.buf.extend_from_slice(b"BT\n");
     }
 
     /// End text object
     pub fn end_text(&mut self) {
-        self.buf.push_str("ET\n");
+        self.buf.extend_from_slice(b"ET\n");
     }
 
     /// Set font: /F1 12 Tf
@@ -48,33 +50,34 @@ impl ContentStream {
     }
 
     /// Show text: (escaped string) Tj
+    /// Input is WinAnsi-encoded bytes.
     pub fn show_text(&mut self, text: &[u8]) {
-        self.buf.push('(');
+        self.buf.push(b'(');
         for &b in text {
             match b {
                 b'(' | b')' | b'\\' => {
-                    self.buf.push('\\');
-                    self.buf.push(b as char);
+                    self.buf.push(b'\\');
+                    self.buf.push(b);
                 }
-                _ => self.buf.push(b as char),
+                _ => self.buf.push(b),
             }
         }
-        self.buf.push_str(") Tj\n");
+        self.buf.extend_from_slice(b") Tj\n");
     }
 
     /// Move to next line and show text: (text) '
     pub fn next_line_show_text(&mut self, text: &[u8]) {
-        self.buf.push('(');
+        self.buf.push(b'(');
         for &b in text {
             match b {
                 b'(' | b')' | b'\\' => {
-                    self.buf.push('\\');
-                    self.buf.push(b as char);
+                    self.buf.push(b'\\');
+                    self.buf.push(b);
                 }
-                _ => self.buf.push(b as char),
+                _ => self.buf.push(b),
             }
         }
-        self.buf.push_str(") '\n");
+        self.buf.extend_from_slice(b") '\n");
     }
 
     /// Draw a filled rectangle
@@ -147,15 +150,7 @@ impl ContentStream {
 
     /// Get the raw bytes
     pub fn finish(self) -> Vec<u8> {
-        self.buf.into_bytes()
+        self.buf
     }
 }
 
-/// Format f32 for PDF (avoids scientific notation, reasonable precision).
-fn format_f32(v: f32) -> String {
-    if v == v.floor() && v.abs() < 1e6 {
-        format!("{}", v as i32)
-    } else {
-        format!("{:.2}", v)
-    }
-}

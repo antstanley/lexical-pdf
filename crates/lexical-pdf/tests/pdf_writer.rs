@@ -18,8 +18,6 @@ fn write_pdf_with_content() {
     let mut doc = PdfDocument::new();
     let font_tag = doc.add_font("Helvetica");
     let page_id = doc.add_page(595.28, 841.89);
-    doc.update_page_fonts();
-
     let mut stream = ContentStream::new();
     stream.begin_text();
     stream.set_font(&font_tag, 12.0);

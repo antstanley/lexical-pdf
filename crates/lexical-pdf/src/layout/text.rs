@@ -171,8 +171,8 @@ fn split_words(text: &str) -> Vec<String> {
     let mut current = String::new();
 
     for ch in text.chars() {
-        if ch == ' ' {
-            current.push(ch);
+        if ch == ' ' || ch == '\t' {
+            current.push(' '); // normalize tabs to spaces
             words.push(std::mem::take(&mut current));
         } else {
             current.push(ch);

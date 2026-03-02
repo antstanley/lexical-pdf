@@ -41,7 +41,7 @@ fn walk_block(block: &BlockNode, out: &mut Vec<LayoutElement>) {
         BlockNode::List(list) => {
             let ordered = list.list_type == "number";
             let items = walk_list_items(&list.children, &list.list_type);
-            out.push(LayoutElement::List { ordered, items });
+            out.push(LayoutElement::List { ordered, start: list.start, items });
         }
         BlockNode::Code(code) => {
             let mut text = String::new();

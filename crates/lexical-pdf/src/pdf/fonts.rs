@@ -20,8 +20,10 @@ pub fn char_width(family: FontFamily, bold: bool, italic: bool, byte: u8) -> u16
 }
 
 /// Total width of a string in font units (1/1000).
+/// Converts to WinAnsi encoding first so that width lookups are correct for non-ASCII.
 pub fn text_width(text: &str, family: FontFamily, bold: bool, italic: bool) -> u32 {
-    text.as_bytes()
+    use crate::pdf::encoding::to_win_ansi;
+    to_win_ansi(text)
         .iter()
         .map(|&b| char_width(family, bold, italic, b) as u32)
         .sum()

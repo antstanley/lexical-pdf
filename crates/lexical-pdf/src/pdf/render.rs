@@ -17,7 +17,6 @@ pub fn render(pages: &[Page], config: &PdfConfig) -> Result<Vec<u8>, String> {
 
     for page in pages {
         let page_id = doc.add_page(config.page.width(), config.page.height());
-        doc.update_page_fonts();
 
         let mut stream = ContentStream::new();
         let page_height = config.page.height();
