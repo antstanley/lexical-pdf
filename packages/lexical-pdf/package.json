@@ -1,32 +1,40 @@
 {
   "name": "lexical-pdf",
   "version": "0.1.0",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "types": "./dist/index.d.mts"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
     },
     "./worker": {
-      "import": "./dist/worker.mjs",
-      "types": "./dist/worker.d.mts"
+      "types": "./dist/worker.d.mts",
+      "import": "./dist/worker.mjs"
     }
   },
-  "files": ["dist"],
   "scripts": {
     "build:wasm": "../../scripts/build-wasm.sh",
     "build:js": "tsdown && cp wasm/lexical_pdf_bg.wasm dist/",
     "build": "npm run build:wasm && npm run build:js",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:all": "npm run test && npm run test:e2e"
+    "test:all": "npm run test && npm run test:e2e",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
+    "@typescript/native-preview": "^7.0.0-dev.20250602",
+    "oxfmt": "^0.36.0",
+    "oxlint": "^1.51.0",
     "rolldown-plugin-wasm": "^0.2.1",
     "serve": "^14.2.5",
     "tsdown": "^0.20.3",
-    "@typescript/native-preview": "^7.0.0-dev.20250602",
     "vitest": "^4.0.18"
   }
 }

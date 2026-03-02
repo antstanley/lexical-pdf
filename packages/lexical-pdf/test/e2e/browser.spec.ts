@@ -1,38 +1,38 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-const PAGE_URL = 'http://localhost:3033/test/e2e/index.html';
+const PAGE_URL = "http://localhost:3033/test/e2e/index.html";
 
 const emptyDoc = {
-  root: { type: 'root', version: 1, children: [], direction: 'ltr' },
+  root: { type: "root", version: 1, children: [], direction: "ltr" },
 };
 
 const paragraphDoc = {
   root: {
-    type: 'root',
+    type: "root",
     version: 1,
-    direction: 'ltr',
-    format: '',
+    direction: "ltr",
+    format: "",
     indent: 0,
     children: [
       {
-        type: 'paragraph',
+        type: "paragraph",
         version: 1,
-        direction: 'ltr',
-        format: '',
+        direction: "ltr",
+        format: "",
         indent: 0,
         children: [
           {
-            type: 'text',
+            type: "text",
             version: 1,
-            text: 'Hello from Playwright!',
+            text: "Hello from Playwright!",
             format: 0,
-            mode: 'normal',
+            mode: "normal",
             detail: 0,
-            style: '',
+            style: "",
           },
         ],
         textFormat: 0,
-        textStyle: '',
+        textStyle: "",
       },
     ],
   },
@@ -43,29 +43,29 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => window.lexicalPdf !== undefined);
 });
 
-test('version returns a non-empty string', async ({ page }) => {
+test("version returns a non-empty string", async ({ page }) => {
   const v = await page.evaluate(() => window.lexicalPdf.version());
-  expect(typeof v).toBe('string');
+  expect(typeof v).toBe("string");
   expect(v.length).toBeGreaterThan(0);
 });
 
-test('generatePdf returns bytes with PDF header', async ({ page }) => {
+test("generatePdf returns bytes with PDF header", async ({ page }) => {
   const header = await page.evaluate(async (doc) => {
     const bytes = await window.lexicalPdf.generatePdf(doc);
     return new TextDecoder().decode(bytes.slice(0, 5));
   }, paragraphDoc);
-  expect(header).toBe('%PDF-');
+  expect(header).toBe("%PDF-");
 });
 
-test('generatePdf works with empty document', async ({ page }) => {
+test("generatePdf works with empty document", async ({ page }) => {
   const header = await page.evaluate(async (doc) => {
     const bytes = await window.lexicalPdf.generatePdf(doc);
     return new TextDecoder().decode(bytes.slice(0, 5));
   }, emptyDoc);
-  expect(header).toBe('%PDF-');
+  expect(header).toBe("%PDF-");
 });
 
-test('Worker API: version + generatePdf + terminate', async ({ page }) => {
+test("Worker API: version + generatePdf + terminate", async ({ page }) => {
   const result = await page.evaluate(async (doc) => {
     const worker = window.lexicalPdf.createPdfWorker();
     const v = await worker.version();
@@ -76,11 +76,11 @@ test('Worker API: version + generatePdf + terminate', async ({ page }) => {
   }, paragraphDoc);
 
   expect(result.version.length).toBeGreaterThan(0);
-  expect(result.header).toBe('%PDF-');
+  expect(result.header).toBe("%PDF-");
   expect(result.length).toBeGreaterThan(0);
 });
 
-test('generatePdf rejects on circular reference', async ({ page }) => {
+test("generatePdf rejects on circular reference", async ({ page }) => {
   const error = await page.evaluate(async () => {
     try {
       // Circular reference can't be JSON-stringified

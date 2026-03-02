@@ -1,7 +1,7 @@
-import type { PdfConfig, SerializedEditorState } from './types.js';
+import type { PdfConfig, SerializedEditorState } from "./types.js";
 
 // These will be populated by the WASM glue after init
-let wasmModule: typeof import('../wasm/lexical_pdf.js') | null = null;
+let wasmModule: typeof import("../wasm/lexical_pdf.js") | null = null;
 let initPromise: Promise<void> | null = null;
 
 async function ensureInit(): Promise<void> {
@@ -9,7 +9,7 @@ async function ensureInit(): Promise<void> {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    const mod = await import('../wasm/lexical_pdf.js');
+    const mod = await import("../wasm/lexical_pdf.js");
     await mod.default();
     wasmModule = mod;
   })();
@@ -46,5 +46,5 @@ export async function version(): Promise<string> {
   return wasmModule!.version();
 }
 
-export type { PdfConfig, PageConfig, Margins, SerializedEditorState } from './types.js';
-export { createPdfWorker, type PdfWorker } from './worker-api.js';
+export type { PdfConfig, PageConfig, Margins, SerializedEditorState } from "./types.js";
+export { createPdfWorker, type PdfWorker } from "./worker-api.js";

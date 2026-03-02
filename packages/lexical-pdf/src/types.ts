@@ -5,9 +5,9 @@ export interface PdfConfig {
 }
 
 export interface PageConfig {
-  size?: 'A4' | 'Letter' | 'Legal';
+  size?: "A4" | "Letter" | "Legal";
   margins?: Partial<Margins>;
-  orientation?: 'Portrait' | 'Landscape';
+  orientation?: "Portrait" | "Landscape";
 }
 
 export interface Margins {

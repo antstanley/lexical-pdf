@@ -1,4 +1,4 @@
-import type { PdfConfig, SerializedEditorState } from './types.js';
+import type { PdfConfig, SerializedEditorState } from "./types.js";
 
 export interface PdfWorker {
   generatePdf(
@@ -11,10 +11,9 @@ export interface PdfWorker {
 }
 
 export function createPdfWorker(workerUrl?: string | URL): PdfWorker {
-  const worker = new Worker(
-    workerUrl ?? new URL('./worker.mjs', import.meta.url),
-    { type: 'module' },
-  );
+  const worker = new Worker(workerUrl ?? new URL("./worker.mjs", import.meta.url), {
+    type: "module",
+  });
 
   let nextId = 0;
   const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
@@ -42,15 +41,15 @@ export function createPdfWorker(workerUrl?: string | URL): PdfWorker {
   return {
     async generatePdf(doc, config, images) {
       const json = JSON.stringify({ doc, config, images });
-      return request('generatePdf', json);
+      return request("generatePdf", json);
     },
     async version() {
-      return request('version');
+      return request("version");
     },
     terminate() {
       worker.terminate();
       for (const [, { reject }] of pending) {
-        reject(new Error('Worker terminated'));
+        reject(new Error("Worker terminated"));
       }
       pending.clear();
     },

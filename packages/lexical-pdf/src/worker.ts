@@ -1,5 +1,5 @@
 // Self-contained worker: loads WASM and handles messages.
-import wasmInit, { generate_pdf, version } from '../wasm/lexical_pdf.js';
+import wasmInit, { generate_pdf, version } from "../wasm/lexical_pdf.js";
 
 let ready: Promise<void> | null = null;
 
@@ -12,7 +12,7 @@ function ensureInit(): Promise<void> {
 
 interface WorkerRequest {
   id: number;
-  type: 'generatePdf' | 'version';
+  type: "generatePdf" | "version";
   payload?: string;
 }
 
@@ -30,10 +30,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
     let result: Uint8Array | string;
     switch (type) {
-      case 'generatePdf':
+      case "generatePdf":
         result = new Uint8Array(generate_pdf(payload!));
         break;
-      case 'version':
+      case "version":
         result = version();
         break;
       default:
