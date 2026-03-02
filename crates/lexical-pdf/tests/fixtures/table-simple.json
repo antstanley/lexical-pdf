@@ -1,0 +1,168 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "direction": "ltr",
+    "format": "",
+    "indent": 0,
+    "children": [
+      {
+        "type": "table",
+        "version": 1,
+        "colWidths": null,
+        "children": [
+          {
+            "type": "tablerow",
+            "version": 1,
+            "children": [
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 3,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "Name", "format": 1, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              },
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 3,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "Age", "format": 1, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tablerow",
+            "version": 1,
+            "children": [
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 0,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "Alice", "format": 0, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              },
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 0,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "30", "format": 0, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tablerow",
+            "version": 1,
+            "children": [
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 0,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "Bob", "format": 0, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              },
+              {
+                "type": "tablecell",
+                "version": 1,
+                "headerState": 0,
+                "colSpan": 1,
+                "rowSpan": 1,
+                "backgroundColor": null,
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "version": 1,
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "children": [
+                      { "type": "text", "version": 1, "text": "25", "format": 0, "mode": "normal", "detail": 0, "style": "" }
+                    ],
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

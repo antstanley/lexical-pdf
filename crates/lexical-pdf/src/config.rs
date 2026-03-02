@@ -103,7 +103,20 @@ pub struct TextStyle {
     pub margin_bottom: f32,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+impl Default for TextStyle {
+    fn default() -> Self {
+        TextStyle {
+            font_family: FontFamily::Serif,
+            font_size: 11.0,
+            line_height: 1.5,
+            color: Color::BLACK,
+            margin_top: 0.0,
+            margin_bottom: 8.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum FontFamily {
     Serif,
     SansSerif,

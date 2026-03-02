@@ -39,6 +39,25 @@ async function main() {
   }
   console.log('  PDF header OK');
 
+  // Test with actual content
+  console.log('Testing generatePdf with content...');
+  const docWithContent = {
+    root: {
+      type: 'root', version: 1, direction: 'ltr', format: '', indent: 0,
+      children: [{
+        type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0,
+        children: [{ type: 'text', version: 1, text: 'Hello from WASM!', format: 0, mode: 'normal', detail: 0, style: '' }],
+        textFormat: 0, textStyle: ''
+      }]
+    }
+  };
+  const contentBytes = generate_pdf(JSON.stringify({ doc: docWithContent }));
+  console.log(`  PDF bytes with content: ${contentBytes.length}`);
+  if (contentBytes.length < 500) {
+    throw new Error(`PDF with content seems too small: ${contentBytes.length} bytes`);
+  }
+  console.log('  Content PDF OK');
+
   console.log('\nAll smoke tests passed!');
 }
 
