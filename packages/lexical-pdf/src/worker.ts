@@ -1,13 +1,13 @@
 // Self-contained worker: loads WASM and handles messages.
 import wasmInit, { generate_pdf, version } from "../wasm/lexical_pdf.js";
 
-let ready: Promise<void> | null = null;
+let ready: Promise<unknown> | null = null;
 
-function ensureInit(): Promise<void> {
+function ensureInit(): Promise<unknown> {
   if (!ready) {
     ready = wasmInit();
   }
-  return ready;
+  return ready!;
 }
 
 interface WorkerRequest {
@@ -43,7 +43,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     const response: WorkerResponse = { id, result };
     // Transfer the buffer for zero-copy
     if (result instanceof Uint8Array) {
-      self.postMessage(response, [result.buffer]);
+      self.postMessage(response, { transfer: [result.buffer] });
     } else {
       self.postMessage(response);
     }

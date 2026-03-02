@@ -24,6 +24,7 @@
     "test:all": "npm run test && npm run test:e2e",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "typecheck": "tsgo --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },
@@ -36,6 +37,7 @@
     "rolldown-plugin-wasm": "^0.2.1",
     "serve": "^14.2.5",
     "tsdown": "^0.20.3",
+    "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   }
 }
