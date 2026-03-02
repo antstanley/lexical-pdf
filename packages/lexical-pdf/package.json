@@ -1,0 +1,26 @@
+{
+  "name": "lexical-pdf",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./worker": {
+      "import": "./dist/worker.mjs",
+      "types": "./dist/worker.d.ts"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build:wasm": "../../scripts/build-wasm.sh",
+    "build:js": "tsdown",
+    "build": "npm run build:wasm && npm run build:js"
+  },
+  "devDependencies": {
+    "rolldown-plugin-wasm": "^0.2.1",
+    "tsdown": "^0.20.3",
+    "typescript": "^5.7.0"
+  }
+}
