@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
+    "@types/node": "^25.3.3",
     "@typescript/native-preview": "^7.0.0-dev.20250602",
     "oxfmt": "^0.36.0",
     "oxlint": "^1.51.0",
