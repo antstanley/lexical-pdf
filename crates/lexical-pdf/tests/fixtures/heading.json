@@ -1,0 +1,30 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "children": [
+      {
+        "type": "heading",
+        "version": 1,
+        "tag": "h1",
+        "children": [
+          {
+            "type": "text",
+            "version": 1,
+            "text": "Main Title",
+            "format": 0,
+            "detail": 0,
+            "mode": "normal",
+            "style": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0
+      }
+    ],
+    "direction": "ltr",
+    "format": "",
+    "indent": 0
+  }
+}

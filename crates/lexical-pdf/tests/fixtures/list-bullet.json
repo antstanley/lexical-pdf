@@ -1,0 +1,61 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "children": [
+      {
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "tag": "ul",
+        "start": 1,
+        "children": [
+          {
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "First item",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "Second item",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0
+      }
+    ],
+    "direction": "ltr",
+    "format": "",
+    "indent": 0
+  }
+}

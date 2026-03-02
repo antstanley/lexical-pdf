@@ -1,0 +1,49 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "children": [
+      {
+        "type": "code",
+        "version": 1,
+        "language": "javascript",
+        "children": [
+          {
+            "type": "code-highlight",
+            "version": 1,
+            "text": "const",
+            "highlightType": "keyword"
+          },
+          {
+            "type": "code-highlight",
+            "version": 1,
+            "text": " x = ",
+            "highlightType": null
+          },
+          {
+            "type": "code-highlight",
+            "version": 1,
+            "text": "42",
+            "highlightType": "number"
+          },
+          {
+            "type": "linebreak",
+            "version": 1
+          },
+          {
+            "type": "code-highlight",
+            "version": 1,
+            "text": "console.log(x)",
+            "highlightType": null
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0
+      }
+    ],
+    "direction": "ltr",
+    "format": "",
+    "indent": 0
+  }
+}

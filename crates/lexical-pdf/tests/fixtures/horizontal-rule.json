@@ -1,0 +1,15 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "children": [
+      {
+        "type": "horizontalrule",
+        "version": 1
+      }
+    ],
+    "direction": "ltr",
+    "format": "",
+    "indent": 0
+  }
+}

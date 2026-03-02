@@ -1,0 +1,29 @@
+{
+  "root": {
+    "type": "root",
+    "version": 1,
+    "children": [
+      {
+        "type": "quote",
+        "version": 1,
+        "children": [
+          {
+            "type": "text",
+            "version": 1,
+            "text": "To be or not to be.",
+            "format": 2,
+            "detail": 0,
+            "mode": "normal",
+            "style": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0
+      }
+    ],
+    "direction": "ltr",
+    "format": "",
+    "indent": 0
+  }
+}
