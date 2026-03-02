@@ -9,15 +9,17 @@ if [ -d "$HOME/.rustup/toolchains" ]; then
     fi
 fi
 
-CRATE_DIR="crates/lexical-pdf"
-OUT_DIR="packages/lexical-pdf/wasm"
+# Resolve paths relative to the repo root (where this script lives under scripts/)
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CRATE_DIR="$REPO_ROOT/crates/lexical-pdf"
+OUT_DIR="$REPO_ROOT/packages/lexical-pdf/wasm"
 WASM_TARGET="wasm32-unknown-unknown"
 
 echo "==> Building Rust to WASM..."
 cargo build --target "$WASM_TARGET" --release --features wasm \
     --manifest-path "$CRATE_DIR/Cargo.toml"
 
-WASM_FILE="target/$WASM_TARGET/release/lexical_pdf.wasm"
+WASM_FILE="$REPO_ROOT/target/$WASM_TARGET/release/lexical_pdf.wasm"
 
 echo "==> Running wasm-bindgen..."
 mkdir -p "$OUT_DIR"

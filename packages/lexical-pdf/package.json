@@ -5,17 +5,17 @@
   "exports": {
     ".": {
       "import": "./dist/index.mjs",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.mts"
     },
     "./worker": {
       "import": "./dist/worker.mjs",
-      "types": "./dist/worker.d.ts"
+      "types": "./dist/worker.d.mts"
     }
   },
   "files": ["dist"],
   "scripts": {
     "build:wasm": "../../scripts/build-wasm.sh",
-    "build:js": "tsdown",
+    "build:js": "tsdown && cp wasm/lexical_pdf_bg.wasm dist/",
     "build": "npm run build:wasm && npm run build:js"
   },
   "devDependencies": {
