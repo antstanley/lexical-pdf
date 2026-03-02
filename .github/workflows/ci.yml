@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  rust-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/
+          key: rust-tests-${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            rust-tests-${{ runner.os }}-cargo-
+
+      - run: cargo test
+
+  ts-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/wasm-bindgen
+            target/
+          key: ts-tests-${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ts-tests-${{ runner.os }}-cargo-
+
+      - name: Install wasm-bindgen-cli
+        run: command -v wasm-bindgen && wasm-bindgen --version | grep -q '0.2.114' || cargo install wasm-bindgen-cli@0.2.114
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        working-directory: packages/lexical-pdf
+        run: npm run build
+
+      - name: Typecheck
+        working-directory: packages/lexical-pdf
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: packages/lexical-pdf
+        run: npm run lint
+
+      - name: Format check
+        working-directory: packages/lexical-pdf
+        run: npm run format:check
+
+      - name: Unit tests
+        working-directory: packages/lexical-pdf
+        run: npm test
+
+      - name: Install Playwright browsers
+        working-directory: packages/lexical-pdf
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        working-directory: packages/lexical-pdf
+        run: npm run test:e2e
